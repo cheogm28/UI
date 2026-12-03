@@ -64,7 +64,7 @@ export default function HomePage() {
           <TabsTrigger onClick={() => onCLickHandler('all','all')} value="all">All Characters ({summary?.totalHeroes})</TabsTrigger>
           <TabsTrigger onClick={() => onCLickHandler('favorites', 'favorite')} value="favorites" className="flex items-center gap-2">
             <Heart className="h-4 w-4" />
-            Favorites (3)
+            Favorites({favorites.length})
           </TabsTrigger>
           <TabsTrigger onClick={() => onCLickHandler('heroes','hero')} value="heroes">Heroes ({summary?.heroCount})</TabsTrigger>
           <TabsTrigger onClick={() => onCLickHandler('villains','villain')} value="villains">Villains ({summary?.villainCount})</TabsTrigger>

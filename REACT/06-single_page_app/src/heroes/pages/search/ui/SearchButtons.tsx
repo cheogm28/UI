@@ -8,7 +8,7 @@ interface Props {
     // values
     //methods
     onDisplayFilter: () => void
-    onSearch: () => void
+    onSearch: (f: Filters|null) => void
     onInputsChange:(filters: Filters) => void,
 }
 
@@ -34,7 +34,7 @@ export default function SearchButtons({ onInputsChange, onDisplayFilter, onSearc
                 <Filter className="h-4 w-4 mr-2" />
             </Button>
 
-            <Button className="h-12" onClick={onSearch}>
+            <Button className="h-12" onClick={()=>onSearch(null)}>
                 <Search className="h-4 w-4 mr-2" />
             </Button>
         </div>

@@ -38,8 +38,12 @@ const SearchPage = () => {
   });
 
 
-  const handleSearch = () => {
-    console.log('SEARCH')
+  const handleSearch = (filters?: Filters|null) => {
+    if(filters){
+      setParams({...filters});
+      advanceSearch.current = filters
+      return;
+    }
     setParams((pre) => {
       let key: keyof Filters;
       for (key in advanceSearch.current) {

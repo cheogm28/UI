@@ -2,37 +2,51 @@ import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider';
 import type { Filters } from '@/heroes/interfaces/filters.interface';
 import { useState } from 'react'
+import { useSearchParams } from 'react-router';
 
 
 
 interface Props {
-  // valeus
-  filters?:Filters ,
-  //methods
-  onInputsChange: (f:Filters) => void,
+  onInputsChange: (f: Filters) => void,
+  clearAll: (f:Filters)=>void
 }
 
-const DEFAULT = {
-    category: '',
-    team: '',
-    universe: '',
-    status: '',
-    strength: '0'
-  };
+const DEFAULT: Filters = {
+  category: '',
+  team: '',
+  universe: '',
+  status: '',
+  strength: '0',
+  name: ''
+};
 
-export default function SearchFilters({  onInputsChange, filters = DEFAULT
-}: Props) {
+// Draft values live in local state and are only pushed to the URL when Search is pressed.
+// The parent remounts this component (via `key`) whenever the URL changes, which re-reads the params.
+export default function SearchFilters({ onInputsChange, clearAll }: Props) {
 
-  const [inputs, setInputs] = useState(filters);
+  const [params] = useSearchParams();
+
+
+  const category = params.get('category') ?? DEFAULT.category;
+  const team = params.get('team') ?? DEFAULT.team;
+  const universe = params.get('universe') ?? DEFAULT.universe;
+  const status = params.get('status') ?? DEFAULT.status;
+  
+
+  const [strength, setStrength] = useState(params.get('strength') || DEFAULT.strength);
+
+
 
   const handleInputChange = (name: string, value: string) => {
-    setInputs((prev) => { return { ...prev, [name]:value } });
-    onInputsChange(inputs);
+    const next = { [name]: value };
+    if(name==='strength'){
+      setStrength(value);
+    }
+    onInputsChange(next);
   }
 
   const handleClearAll = () => {
-    setInputs(DEFAULT);
-    onInputsChange(inputs);
+    clearAll(DEFAULT);
   }
 
 
@@ -46,15 +60,15 @@ export default function SearchFilters({  onInputsChange, filters = DEFAULT
         <div className="space-y-2">
           <label className="text-sm font-medium">Team</label>
           <input
-            value={inputs.team}
-            onChange={(e) => handleInputChange?.('team', e.target.value)}
+            defaultValue={team}
+            onChange={(e) => handleInputChange('team', e.target.value)}
             className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
           </input>
         </div>
         <div className="space-y-2">
           <label className="text-sm font-medium">Category</label>
           <input
-            value={inputs.category}
+            defaultValue={category}
             onChange={(e) => handleInputChange('category', e.target.value)}
             className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
           </input>
@@ -62,7 +76,7 @@ export default function SearchFilters({  onInputsChange, filters = DEFAULT
         <div className="space-y-2">
           <label className="text-sm font-medium">Universe</label>
           <input
-            value={inputs.universe}
+            defaultValue={universe}
             onChange={(e) => handleInputChange('universe', e.target.value)}
             className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
           </input>
@@ -70,22 +84,21 @@ export default function SearchFilters({  onInputsChange, filters = DEFAULT
         <div className="space-y-2">
           <label className="text-sm font-medium">Status</label>
           <input
-            value={inputs.status}
+            defaultValue={status}
             onChange={(e) => handleInputChange('status', e.target.value)}
             className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
           </input>
         </div>
       </div>
       <div className="mt-4">
-        <label className="text-sm font-medium">Minimum Strength: {inputs.strength}/10</label>
+        <label className="text-sm font-medium">Minimum Strength: {strength}/10</label>
 
-        {inputs.strength && <Slider
+        {strength && <Slider
           className="block py-2 h-5 w-5 rounded-full bg-background ring-offset-background transition-colors"
-          defaultValue={[+inputs.strength]}
           max={10}
           step={1}
-          value={+inputs.strength}
-          onValueChange={(e) => handleInputChange('strength', String(e))}
+          value={[+(strength ?? 0)]}
+          onValueChange={(e) => handleInputChange('strength', String(Array.isArray(e) ? e[0] : e))}
         />}
       </div>
     </div>
