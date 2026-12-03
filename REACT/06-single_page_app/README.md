@@ -12,6 +12,10 @@ This project is part of the React course by **DevTalles** 🎓. A quick note on 
 
 [Demo]
 
+https://cheogm28.github.io/UI/06-single_page_app/#/
+
+Note: the app Be uses a free tier service so you probably need to wait like 1 minute till the BE wakes up. 
+
 
 ---
 
