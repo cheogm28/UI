@@ -3,7 +3,7 @@ name: Sync Build Folder to gh-pages
 on:
   push:
     branches:
-      - main
+      - master
     paths:
       - "UI/REACT/06-single_page_app/docs/**"
   workflow_dispatch:
