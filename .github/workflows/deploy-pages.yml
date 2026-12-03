@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "UI/REACT/06-single_page_app/docs/**"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -23,7 +24,7 @@ jobs:
         with:
           ref: main
 
-      - name: Copy dist into staging folder
+      - name: Copy docs into staging folder
         run: |
           rm -rf /tmp/page-build
           cp -r UI/REACT/06-single_page_app/docs /tmp/page-build
@@ -45,6 +46,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git clean -fd -e 06-single_page_app/ -e .nojekyll
           git add -A
           if git diff --staged --quiet; then
             echo "No changes on gh-pages."
