@@ -1,0 +1,54 @@
+name: Sync Build Folder to gh-pages
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "UI/REACT/06-single_page_app/docs/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-gh-pages
+  cancel-in-progress: false
+
+jobs:
+  sync-to-gh-pages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Copy dist into staging folder
+        run: |
+          rm -rf /tmp/page-build
+          cp -r UI/REACT/06-single_page_app/docs /tmp/page-build
+
+      - name: Checkout gh-pages branch
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          clean: false
+
+      - name: Update sub-app folder on gh-pages
+        run: |
+          rm -rf 06-single_page_app
+          mkdir -p 06-single_page_app
+          cp -r /tmp/page-build/. 06-single_page_app/
+          touch .nojekyll
+
+      - name: Commit and push to gh-pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --staged --quiet; then
+            echo "No changes on gh-pages."
+            exit 0
+          fi
+          git commit -m "Update 06-single_page_app on gh-pages"
+          git push origin HEAD:gh-pages
