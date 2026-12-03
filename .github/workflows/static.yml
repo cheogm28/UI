@@ -1,0 +1,51 @@
+name: Deploy Subpath Apps to GitHub Pages
+
+on:
+  push:
+    branches:
+      - master
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout master branch
+        uses: actions/checkout@v4
+        with:
+          path: repo
+
+      - name: Checkout existing gh-pages branch (if present)
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: gh-pages
+          path: gh-pages-existing
+
+      - name: Assemble site directory
+        run: |
+          mkdir -p site
+          if [ -d "gh-pages-existing" ]; then
+            cp -r gh-pages-existing/. site/
+            rm -rf site/.git site/.github
+          fi
+
+          # Deploy 06-single_page_app/docs -> /UI/06-single_page_app/
+          if [ -d "repo/REACT/06-single_page_app/docs" ]; then
+            rm -rf site/06-single_page_app
+            mkdir -p site/06-single_page_app
+            cp -r repo/REACT/06-single_page_app/docs/. site/06-single_page_app/
+          fi
+
+          # Later, copy this block for 07-something/docs -> /UI/07-something/
+
+      - name: Publish to gh-pages branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./site
+          publish_branch: gh-pages
+          user_name: github-actions[bot]
+          user_email: 41898282+github-actions[bot]@users.noreply.github.com
