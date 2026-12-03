@@ -26,7 +26,7 @@ jobs:
             git -C gh-pages-existing fetch --depth=1 origin gh-pages
             git -C gh-pages-existing checkout -q FETCH_HEAD
           fi
-          
+
       - name: Assemble site directory
         run: |
           mkdir -p site
