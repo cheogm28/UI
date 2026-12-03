@@ -1,53 +1,54 @@
-name: Deploy Subpath Apps to GitHub Pages
+name: Sync Build Folder to gh-pages
 
 on:
   push:
     branches:
-      - master
-  workflow_dispatch:
+      - main
+    paths:
+      - "UI/REACT/06-single_page_app/dist/**"
 
 permissions:
   contents: write
 
+concurrency:
+  group: sync-gh-pages
+  cancel-in-progress: false
+
 jobs:
-  deploy:
+  sync-to-gh-pages:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout master branch
+      - name: Checkout main branch
         uses: actions/checkout@v4
         with:
-          path: repo
+          ref: main
 
-      - name: Fetch existing gh-pages branch (if present)
+      - name: Copy dist into staging folder
         run: |
-          if git -C repo ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
-            mkdir -p gh-pages-existing
-            git -C gh-pages-existing init -q
-            git -C gh-pages-existing remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
-            git -C gh-pages-existing fetch --depth=1 origin gh-pages
-            git -C gh-pages-existing checkout -q FETCH_HEAD
-          fi
+          rm -rf /tmp/page-build
+          cp -r UI/REACT/06-single_page_app/dist /tmp/page-build
 
-      - name: Assemble site directory
-        run: |
-          mkdir -p site
-          if [ -d "gh-pages-existing" ]; then
-            cp -r gh-pages-existing/. site/
-            rm -rf site/.git site/.github
-          fi
-
-          # Deploy 06-single_page_app/docs -> /UI/06-single_page_app/
-          if [ -d "repo/REACT/06-single_page_app/docs" ]; then
-            rm -rf site/06-single_page_app
-            mkdir -p site/06-single_page_app
-            cp -r repo/REACT/06-single_page_app/docs/. site/06-single_page_app/
-          fi
-
-      - name: Publish to gh-pages branch
-        uses: peaceiris/actions-gh-pages@v4
+      - name: Checkout gh-pages branch
+        uses: actions/checkout@v4
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./site
-          publish_branch: gh-pages
-          user_name: github-actions[bot]
-          user_email: 41898282+github-actions[bot]@users.noreply.github.com
+          ref: gh-pages
+          clean: false
+
+      - name: Update sub-app folder on gh-pages
+        run: |
+          rm -rf 06-single_page_app
+          mkdir -p 06-single_page_app
+          cp -r /tmp/page-build/. 06-single_page_app/
+          touch .nojekyll
+
+      - name: Commit and push to gh-pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --staged --quiet; then
+            echo "No changes on gh-pages."
+            exit 0
+          fi
+          git commit -m "Update 06-single_page_app on gh-pages"
+          git push origin HEAD:gh-pages
