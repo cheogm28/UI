@@ -17,13 +17,16 @@ jobs:
         with:
           path: repo
 
-      - name: Checkout existing gh-pages branch (if present)
-        uses: actions/checkout@v4
-        continue-on-error: true
-        with:
-          ref: gh-pages
-          path: gh-pages-existing
-
+      - name: Fetch existing gh-pages branch (if present)
+        run: |
+          if git -C repo ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            mkdir -p gh-pages-existing
+            git -C gh-pages-existing init -q
+            git -C gh-pages-existing remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+            git -C gh-pages-existing fetch --depth=1 origin gh-pages
+            git -C gh-pages-existing checkout -q FETCH_HEAD
+          fi
+          
       - name: Assemble site directory
         run: |
           mkdir -p site
