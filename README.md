@@ -1,2 +1,2 @@
 # UI
-repository of UI focused projects
+repository of UI focused projects.
