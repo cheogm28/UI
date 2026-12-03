@@ -5,7 +5,7 @@ on:
     branches:
       - master
     paths:
-      - "UI/REACT/06-single_page_app/docs/**"
+      - "REACT/06-single_page_app/docs/**"
   workflow_dispatch:
 
 permissions:
@@ -27,7 +27,7 @@ jobs:
       - name: Copy docs into staging folder
         run: |
           rm -rf /tmp/page-build
-          cp -r UI/REACT/06-single_page_app/docs /tmp/page-build
+          cp -r REACT/06-single_page_app/docs /tmp/page-build
 
       - name: Checkout gh-pages branch
         uses: actions/checkout@v4
