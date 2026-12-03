@@ -16,4 +16,8 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  base: "/UI/06-single_page_app/",
+  build: {
+    outDir: "docs",
+  },
 })
