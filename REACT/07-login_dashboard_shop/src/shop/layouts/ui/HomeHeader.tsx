@@ -48,7 +48,7 @@ export const HomeHeader = () => {
   return (
     <header className="sticky top-0 z-30 border-b bg-background/90 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center gap-6 px-6 py-3">
-        <button onClick={() => { }} className="font-display text-xl font-bold tracking-tight">
+        <button onClick={() => handleClick('all')} className="font-display text-xl font-bold tracking-tight">
           MEEPLE MARKET
         </button>
         <Navigation onClick={handleClick} categories={pages} />
