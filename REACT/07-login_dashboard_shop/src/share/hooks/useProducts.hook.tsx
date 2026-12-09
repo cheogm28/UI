@@ -10,11 +10,12 @@ export const useProducts = () => {
   
     let view = params.get('view') as 'grid' | 'list' ?? 'grid';
     const filter = params.get('page')??'all'
+    const searchBy = params.get('searchBy')??''
 
   
     const response = useQuery({
-      queryKey: ['products', {filter}],
-      queryFn: (() => getProducts(filter)),
+      queryKey: ['products', {filter, searchBy}],
+      queryFn: (() => getProducts(searchBy, filter)),
       staleTime: 1000*60*5
     })
 
