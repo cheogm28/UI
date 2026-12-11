@@ -1,30 +1,37 @@
-import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Separator } from "@/components/ui/separator";
+import type { PriceRange } from "../interfaces/PriceRange";
+import { useState } from "react";
 
-export const FiltersSidebar = () => {
+
+interface Props {
+  values: PriceRange[],
+  defaultValue: string
+  onPriceSearchChange: (vale: string) => void
+}
+
+export const FiltersSidebar = ({ onPriceSearchChange, values, defaultValue }: Props) => {
+
+  const [selected, setSelected] = useState(defaultValue)
+
+  const handleChange = (newValue:string) => {
+    setSelected(newValue);
+    onPriceSearchChange(newValue);
+  }
+
   return (
     <aside className="space-y-8">
       <div>
-        <h3 className="mb-3 font-semibold">Players</h3>
-        <div className="grid grid-cols-3 gap-2">
-          <Button
-            variant={"default"}
-            onClick={() => { }}
-          >
-            999
-          </Button>
-        </div>
-      </div>
-      <Separator />
-      <div>
         <h3 className="mb-3 font-semibold">Price</h3>
-        <RadioGroup value={'priceId'} onValueChange={() => { }} className="gap-3">
-          <div className="flex items-center gap-2">
-            <RadioGroupItem value={999} id={`price-${9999}`} />
-            <Label htmlFor={`price-${999}`} className="cursor-pointer font-normal">{999}</Label>
-          </div>
+        <RadioGroup value={selected} onValueChange={handleChange} className="gap-3">
+          {
+            values && values.length && values.map((price) => {
+              return <div key={price.key} className="flex items-center gap-2">
+                <RadioGroupItem value={price.key} id={`price-${price.max}`} />
+                <Label htmlFor={`price-${price.max}`} className="cursor-pointer font-normal">{price.label}</Label>
+              </div>
+            })
+          }
         </RadioGroup>
       </div>
     </aside>

@@ -11,7 +11,7 @@ export const VIEW_MODES: readonly ViewMode[] = ["grid", "list"] as const;
 export const ProductsGrid = () => {
 
   const {products, view} = useProducts();
-
+  
   if (products === undefined || products?.length === 0) {
     return <><div className="flex flex-col justify-center text-center"> Empty Shelf </div> </>
   }

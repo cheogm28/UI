@@ -7,6 +7,7 @@ export const ProductsToolbar = () => {
 
   const [params, setPrams] = useSearchParams();
   const view = params.get('view') ?? 'grid';
+  const page = params.get('page') ?? 'All';
 
   const handleToggleView = (nextView: string) => {
     nextView = nextView ? nextView : view;
@@ -18,8 +19,7 @@ export const ProductsToolbar = () => {
   return (
     <div className="mb-8 flex items-end justify-between">
       <h2 className="font-display text-3xl font-semibold">
-        {"All games"}
-        <span className="text-sm font-normal text-muted-foreground">(999 products)</span>
+        {page}
       </h2>
       <ToggleGroup
         variant="outline"
